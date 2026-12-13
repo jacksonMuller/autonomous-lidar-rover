@@ -201,15 +201,43 @@ TEST_CASE("Ensure addMeasurement correctly places ray at 60 degrees") {
 
 // Test #42
 TEST_CASE("Ensure addMeasurement rejects a measurement whose endpoint falls outside the occupancy grid") {
-    OccupancyGrid grid(10, 10, 0.1f);
+
+    OccupancyGrid grid(10, 10, 0.1f); 
     LidarMapper mapper(grid);
 
-    bool result = mapper.addMeasurement(0.0f, 1.0f);
+    bool result = mapper.addMeasurement(0.0f, 1.0f); 
 
-    // The endpoint is outside this small occupancy grid.
-    REQUIRE_FALSE(result);
+    // Result should be false if addMeasurement rejects the endpoint location on the occupancy grid
+    REQUIRE_FALSE(result); 
 
-    // Confirm that the rejected measurement did not modify the grid.
+    // Ensure starting cell is still unknown (nothing changed)
     REQUIRE(grid.getCell(5, 5) == CellState::Unknown);
+    // Check last in-bounds cell along the attempted array
     REQUIRE(grid.getCell(9, 5) == CellState::Unknown);
+}
+
+// Test #43
+TEST_CASE("Ensure addMeasurement correctly places a mixed-direction ray at 315 degrees") {
+    OccupancyGrid grid(250, 250, 0.1f);
+    LidarMapper mapper(grid);
+
+    bool result = mapper.addMeasurement(315.0f, 0.9f);
+
+    REQUIRE(result);
+
+    // Free cells along the ray
+    REQUIRE(grid.getCell(125, 125) == CellState::Free);
+    REQUIRE(grid.getCell(126, 124) == CellState::Free);
+    REQUIRE(grid.getCell(127, 123) == CellState::Free);
+    REQUIRE(grid.getCell(128, 122) == CellState::Free);
+    REQUIRE(grid.getCell(128, 121) == CellState::Free);
+    REQUIRE(grid.getCell(129, 120) == CellState::Free);
+    REQUIRE(grid.getCell(130, 119) == CellState::Free);
+
+    // Obstacle endpoint
+    REQUIRE(grid.getCell(131, 118) == CellState::Occupied);
+
+    // Neighboring cells remain unknown
+    REQUIRE(grid.getCell(126, 126) == CellState::Unknown);
+    REQUIRE(grid.getCell(132, 117) == CellState::Unknown);
 }
