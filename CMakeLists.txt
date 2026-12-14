@@ -22,10 +22,10 @@ add_library(lidar STATIC src/lidar/lidar.cpp)
 target_include_directories(lidar PRIVATE include/)
 target_link_libraries(lidar PRIVATE utils)
 
-# Nav library (depends on lidar and motor)
+# Nav library (depends on utils)
 add_library(nav STATIC src/nav/navigator.cpp)
 target_include_directories(nav PRIVATE include/)
-target_link_libraries(nav PRIVATE lidar motor)
+target_link_libraries(nav PRIVATE utils)
 
 # Motor library (no nav dependency)
 add_library(motor STATIC src/motor/motor.cpp)
