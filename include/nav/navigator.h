@@ -1,5 +1,5 @@
 #pragma once
-#include "motor/motor.h"
+#include "motor/i_motor_controller.h"
 #include "utils/types.h"
 
 
